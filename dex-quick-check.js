@@ -261,6 +261,7 @@ function errors(){
   const d=S.d, e={};
   if(!d.name.trim()) e.name="Enter your name.";
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(d.email.trim())) e.email="Enter a work email address, like name@company.com.";
+  else if(/@(gmail\.com|googlemail\.com|yahoo\.[a-z.]{2,6}|ymail\.com|hotmail\.[a-z.]{2,6}|outlook\.[a-z.]{2,6}|live\.[a-z.]{2,6}|msn\.com|icloud\.com|me\.com|mac\.com|aol\.[a-z.]{2,6}|proton\.me|protonmail\.com|pm\.me|gmx\.[a-z.]{2,6}|mail\.com|yandex\.[a-z.]{2,6}|zoho\.com|zohomail\.com)$/i.test(d.email.trim())) e.email="Please use your work email address. Personal addresses such as Gmail aren't accepted.";
   if(!d.company.trim()) e.company="Enter your organisation's name.";
   if(!d.role.trim()) e.role="Enter your role.";
   if(!d.band) e.band="Choose the number of employees.";
