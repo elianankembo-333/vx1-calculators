@@ -15,6 +15,7 @@ const DEFAULTS={
   mountId:"vx-dex-self-assessment",
   privacyUrl:"/privacy-notice",          // TODO: live privacy notice URL
   turnaround:"5 working days",           // shown to the visitor for Dhan's reviewed report
+  readbackUrl:"https://bookings.cloud.microsoft/book/VXOneDEXReadback@vx-one.com/", // "Book a readback meeting" button on the result. Empty = no button
   hubspot:{
     portalId:"148279725",
     formGuid:"",                         // TODO: Self-Assessment form ID. Empty = preview mode, nothing is sent
@@ -218,7 +219,7 @@ function vForm(){
       '<p class="small">We\u2019re also emailing your result to <b>'+esc(S.sub.d.email)+'<\/b>.<\/p>'+
      '<\/div><div class="res-r">'+ladder(w)+
       '<div class="callout"><span class="lab">Your weakest area<\/span><b>'+esc(wk.p)+' \u00b7 '+f1(wk.l)+'<\/b><p style="color:var(--ink2);font-size:13.5px">'+esc(PILLAR_TEXT[wk.i].why)+' Your overall level can never be more than one level above your weakest area, so this is usually the best place to start.<\/p><\/div>'+
-      '<div class="cta"><b>Your full report is on its way<\/b><p>A VX-One consultant will review your answers and send your full report within '+esc(CONFIG.turnaround)+': your level in each area, the points most worth looking at first, and a recommended next step. The reviewed level may differ slightly from this one.<\/p>'+'<div class="cta-row"><button class="btn btn--ghost" type="button" id="pdfbtn-result" data-pdf="result">Download your result (PDF)<\/button><span class="cta-msg" id="pdfmsg-result" aria-live="polite"><\/span><\/div>'+'<\/div>'+
+      '<div class="cta"><b>Your full report is on its way<\/b><p>A VX-One consultant will review your answers and send your full report within '+esc(CONFIG.turnaround)+': your level in each area, the points most worth looking at first, and a recommended next step. The reviewed level may differ slightly from this one.<\/p>'+'<div class="cta-row">'+(CONFIG.readbackUrl?'<a class="btn btn--primary" id="readback-result" href="'+esc(CONFIG.readbackUrl)+'" target="_blank" rel="noopener">Book a readback meeting<\/a>':'')+'<button class="btn btn--ghost" type="button" id="pdfbtn-result" data-pdf="result">Download your result (PDF)<\/button><span class="cta-msg" id="pdfmsg-result" aria-live="polite"><\/span><\/div>'+'<\/div>'+
      '<\/div><\/div><\/div>'+
      '<div class="card"><div class="card-h"><h2>Your seven areas<\/h2><span class="sub">Open an area to see what your level means and what the next one looks like<\/span><\/div><div class="pad">'+pillarRows(pillarItems(r,S.sub.ans),true,4)+'<\/div><\/div>'+
      '<div class="formfoot">'+'<button class="btn" type="button" id="edit">Change my answers<\/button><\/div>'; }
@@ -473,6 +474,7 @@ function mount(){
     rerenderKeep(t.id);
   });
   ROOT.addEventListener("click",e=>{
+    const rb=e.target.closest("#readback-result"); if(rb){ track("dex_sa_readback_click",{dex_level:S.sub?scoreAll(S.sub.ans).headline:""}); return; }
     const t=e.target.closest("button"); if(!t) return;
     if(t.dataset&&t.dataset.pdf&&S.sub){ downloadPdf(S.sub,t.dataset.pdf); return; }
     if(t.id==="submit"){
