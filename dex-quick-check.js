@@ -15,6 +15,7 @@ const DEFAULTS={
   mountId:"vx-dex-quick-check",
   privacyUrl:"/privacy-notice",          // TODO: live privacy notice URL
   contactUrl:"/contact",                 // "Talk to us" button
+  readbackUrl:"https://bookings.cloud.microsoft/book/VXOneDEXReadback@vx-one.com/", // "Book a readback meeting" button on the result. Empty = no button
   contactEmail:"",                       // optional: shown in the PDF, e.g. "hello@vx-one.com"
   hubspot:{
     portalId:"148279725",
@@ -362,7 +363,7 @@ function viewResult(){
     '<p class="small">We\u2019re also emailing your result to <b>'+esc(S.submitted.d.email)+'<\/b>.<\/p>'+
    '<\/div>'+
    '<div class="res-r">'+ladder(r.level,false)+weakMsg(r)+
-    '<div class="cta"><b>'+c[0]+'<\/b><p>'+c[1]+'<\/p><div class="cta-row"><a class="btn btn--primary" href="'+esc(CONFIG.contactUrl)+'" id="getintouch">Talk to us<\/a><button class="btn btn--ghost" type="button" id="pdfbtn-result" data-pdf="result">Download your result (PDF)<\/button><span class="cta-msg" id="pdfmsg-result" aria-live="polite"><\/span><\/div><\/div>'+
+    '<div class="cta"><b>'+c[0]+'<\/b><p>'+c[1]+'<\/p><div class="cta-row">'+(CONFIG.readbackUrl?'<a class="btn btn--primary" id="readback-result" href="'+esc(CONFIG.readbackUrl)+'" target="_blank" rel="noopener">Book a readback meeting<\/a>':'')+'<a class="btn btn--primary" href="'+esc(CONFIG.contactUrl)+'" id="getintouch">Talk to us<\/a><button class="btn btn--ghost" type="button" id="pdfbtn-result" data-pdf="result">Download your result (PDF)<\/button><span class="cta-msg" id="pdfmsg-result" aria-live="polite"><\/span><\/div><\/div>'+
    '<\/div><\/div><\/div>'+
    '<div class="card"><div class="card-h"><h2>Your seven areas<\/h2><span class="sub">One question per area \u00b7 open an area to see what your level means and what the next one looks like<\/span><\/div><div class="pad">'+
     pillarRows(Q.map((q,i)=>{ const a=S.submitted.ans[i]; return {i,v:r.s[i],from:a===NS?"You weren't sure about this one. Finding out is a good first step.":"You said \u201c"+q.o[a]+"\u201d."+(r.s[i]<4?" A step up looks like: \u201c"+q.o[r.s[i]]+"\u201d.":"")}; }),false,4)+
@@ -431,6 +432,7 @@ function mount(){
   });
   ROOT.addEventListener("click",e=>{
     const t=e.target.closest("button,a"); if(!t) return;
+    if(t.id==="readback-result"){ track("dex_qc_readback_click",{dex_level:S.submitted?scoreAll(S.submitted.ans).level:""}); return; }
     if(t.id==="getintouch"){ track("dex_qc_talk_to_us"); return; }
     if(t.id==="submit"){
       S.tried=true; const er=errors();
