@@ -228,13 +228,6 @@ function vForm(){
   const sel=(id,list,p0)=>'<select id="f-'+id+'" data-d="'+id+'"><option value="">'+p0+'<\/option>'+list.map(x=>'<option'+(d[id]===x?' selected':'')+'>'+esc(x)+'<\/option>').join('')+'<\/select>';
   const done=S.ans.filter(a=>a!==null).length;
   return '<div class="card"><div class="card-h"><h2>DEX Self-Assessment<\/h2><span class="sub">21 questions across seven areas \u00b7 about 15 minutes<\/span><span class="push pill pill--idle">'+done+' of 21 answered<\/span><\/div><div class="pad">'+
-   '<div class="guide"><span class="lab">About this self-assessment<\/span>'+
-    '<p>This questionnaire gives an indicative view of your organisation\'s digital employee experience (DEX) maturity. It has 21 questions, three for each of seven areas, and takes about 15 minutes.<\/p>'+
-    '<p>For each question, choose the one answer that best describes where you are today, not where you plan to be. If you don\'t know, choose E, Not sure: that\'s more useful to us than a guess.<\/p>'+
-    '<p><b>The answers build on each other. If more than one applies, choose the highest one that\'s true for most of your organisation.<\/b><\/p>'+
-    '<p>Your answers are scored against the VX-One DEX Maturity Model, which runs from Level 1 (Reactive) to Level 5 (Autonomous). Because the answers are self-reported, the result is indicative and can show up to Level 4; confirming a level, and Level 5, needs evidence.<\/p>'+
-    '<p>If a third party runs a service for you, such as security tools or the service desk, answer for what you can see in their reporting. If you can\'t see it, choose Not sure and say so in the notes for that area.<\/p>'+
-    '<p>Each area ends with an optional notes box. Use it for anything the answers don\'t capture.<\/p><\/div>'+
    '<span class="lab">About you<\/span><p class="lead">Please complete every field. Your role helps us read the results: a CIO and a service desk lead often see things differently.<\/p><div class="grid2">'+
     f("name","Name",inp("name","text","name"))+f("email","Work email",inp("email","email","email"),"We send your results here.")+
     f("company","Organisation",inp("company","text","organization"))+f("role","Role",inp("role","text","organization-title"))+
