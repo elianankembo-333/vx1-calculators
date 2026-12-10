@@ -141,6 +141,35 @@ function loadJsPDF(){
   return new Promise((ok,ko)=>{ const s=document.createElement("script"); s.src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js";
     s.onload=()=>window.jspdf&&window.jspdf.jsPDF?ok(window.jspdf.jsPDF):ko(new Error("PDF library did not load")); s.onerror=()=>ko(new Error("PDF library could not be loaded")); document.head.appendChild(s); });
 }
+/* executive summary box at the top of the results page: fixed template sentences filled from the result (no AI) */
+const PDF_LEVEL_SENT=[
+ "Most issues are found through tickets and complaints, so problems are usually fixed after employees have already felt them.",
+ "You have a baseline and use it to investigate issues, but most problems are still found after employees feel them.",
+ "Your teams find and fix many issues before employees report them, but experience is not yet run against agreed targets.",
+ "Experience is managed against agreed targets, recurring issues are prevented, and the value of improvements is shown in \u00a3.",
+ "Experience is largely self-healing, and the business owns its experience goals."];
+const pdfPoss=c=>{ c=String(c||"Your organisation").trim(); return /s$/i.test(c)?c+"\u2019":c+"\u2019s"; };
+const pdfLc=t=>{ t=String(t); return /^[A-Z][A-Z0-9]/.test(t)?t:t.charAt(0).toLowerCase()+t.slice(1); };
+const pdfAnd=a=>a.length===7?"all seven areas":a.length<=1?(a[0]||""):a.length===2?a[0]+" and "+a[1]:a.slice(0,2).join(", ")+" and "+(a.length-2)+" other area"+(a.length>3?"s":"");
+const pdfSelfAsm=t=>String(t).replace(/Self-Assessment/g,"Self Assessment"); /* PDF wording only; the on-screen text keeps its hyphen */
+function pdfSummary(doc,y,x0,w,para,items,foot){
+  const col=c=>doc.setTextColor(c[0],c[1],c[2]), font=(sz,st)=>{ doc.setFont("helvetica",st||"normal"); doc.setFontSize(sz); };
+  const ix=x0+7, iw=w-12, lh=4.15;
+  font(9.5); const pl=doc.splitTextToSize(pdfTxt(para),iw);
+  font(9.5,"bold"); const il=items.map(([k,t])=>doc.splitTextToSize(pdfTxt(k+": "+t),iw));
+  font(8.5,"italic"); const fl=doc.splitTextToSize(pdfTxt(foot),iw);
+  const h=13+pl.length*lh+2+il.reduce((n,l)=>n+l.length*lh+1.6,0)+fl.length*3.6+3;
+  doc.setFillColor(PDF_C.pale[0],PDF_C.pale[1],PDF_C.pale[2]); doc.roundedRect(x0,y,w,h,2.5,2.5,"F");
+  doc.setFillColor(PDF_C.teal[0],PDF_C.teal[1],PDF_C.teal[2]); doc.rect(x0,y+3,1.4,h-6,"F");
+  let yy=y+8.5; font(12.5,"bold"); col(PDF_C.navy); doc.text("Executive summary",ix,yy); yy+=6;
+  font(9.5); col(PDF_C.ink); pl.forEach(ln=>{ doc.text(ln,ix,yy); yy+=lh; }); yy+=2;
+  il.forEach((lines,k)=>{ const key=pdfTxt(items[k][0]+":");
+    lines.forEach((ln,j)=>{ if(j===0){ font(9.5,"bold"); col(PDF_C.navy); doc.text(key,ix,yy); const kw=doc.getTextWidth(key); font(9.5); col(PDF_C.ink); doc.text(ln.slice(key.length).replace(/^\s+/,""),ix+kw+1.2,yy); }
+      else { font(9.5); col(PDF_C.ink); doc.text(ln,ix,yy); } yy+=lh; });
+    yy+=1.6; });
+  font(8.5,"italic"); col(PDF_C.grey); fl.forEach(ln=>{ doc.text(ln,ix,yy); yy+=3.6; });
+  return y+h;
+}
 async function buildQuickCheckPdf(sub){
   const jsPDF=await loadJsPDF();
   const r=scoreAll(sub.ans), d=sub.d, doc=new jsPDF({unit:"mm",format:"a4"});
@@ -160,8 +189,19 @@ async function buildQuickCheckPdf(sub){
   font(10); col(PDF_C.grey); doc.text(pdfTxt((d.name||"")+(d.role?" \u00b7 "+d.role:"")+" \u00b7 "+(sub.at||"")),L,248);
   /* page: result */
   let y=newPage();
-  font(8.5,"bold"); col(PDF_C.green); doc.text("VX-ONE \u00b7 DEX MATURITY MODEL",L,y); y+=8;
-  font(20,"bold"); col(PDF_C.navy); doc.text("Your DEX Quick Check result",L,y); y+=7;
+  /* executive summary: also carries the weakest-area detail and the next step (no separate boxes below) */
+  { const mx=Math.max(...r.s), mn=Math.min(...r.s), tops=Q.filter((q,i)=>r.s[i]===mx).map(q=>q.p), c0=CTA[r.route];
+    const w=r.weakest[0], wi=Q.findIndex(q=>q.p===w), wa=sub.ans[wi], tie=r.weakest.length>1;
+    const step=wa===NS?(tie?"You weren\u2019t sure about "+w+". ":"You weren\u2019t sure about this one. ")+"Finding out is a good first step.":(r.s[wi]<4?(tie?"In "+w+", a":"A")+" step up from here looks like: \u201c"+Q[wi].o[r.s[wi]]+"\u201d.":"");
+    y=pdfSummary(doc,y-6,L,TW,
+      pdfPoss(d.company)+" digital employee experience sits at Level "+r.level+" \u00b7 "+LEVELS[r.level-1]+". "+PDF_LEVEL_SENT[r.level-1],
+      [["Strongest area"+(tops.length>1?"s":""), tops.length===7?"all seven areas are level, at Level "+mx+".":pdfAnd(tops)+" (Level "+mx+" \u00b7 "+LEVELS[mx-1]+")."],
+       ["Holding you back", pdfAnd(r.weakest)+" (Level "+mn+" \u00b7 "+LEVELS[mn-1]+"). "+(tie?"":PILLAR_TEXT[wi].why+" ")+step+" Because your overall level can\u2019t be more than one level above your weakest area, improving "+(tie?"these":"this")+" is the quickest way to move up."],
+       ["Recommended next step", c0[0]+" \u2014 "+pdfLc(pdfSelfAsm(c0[1]))]],
+      "Indicative, from self-reported answers. Not an assessed level.")+3.5;
+    y=para(CONFIG.contactEmail?"To talk it through, contact VX-One at "+CONFIG.contactEmail+" or reply to the email that came with this result.":"To talk it through, reply to the email that came with this result.",y,9,"normal",PDF_C.grey)+5; }
+  font(8.5,"bold"); col(PDF_C.green); doc.text("VX-One \u00b7 DEX MATURITY MODEL",L,y); y+=7;
+  font(20,"bold"); col(PDF_C.navy); doc.text("Your DEX Quick Check result",L,y); y+=6.5;
   const ind=d.industry==="Other (please specify)"?d.industryOther:d.industry;
   y=para([d.company,ind,d.band?d.band+" employees":""].filter(Boolean).join(" \u00b7 "),y,9.5,"normal",PDF_C.grey); y+=4;
   font(46,"bold"); col(PDF_C.navy); doc.text(String(r.level),L,y+14);
@@ -175,27 +215,13 @@ async function buildQuickCheckPdf(sub){
     if(on){ draw(PDF_C.navy); doc.setLineWidth(0.8); doc.rect(x-0.8,base-h-0.8,lw+1.6,h+0.8); }
     font(10,"bold"); doc.text(String(i+1),x+1.8,base-h+4.6); font(4.6,"bold"); doc.text(n,x+1.4,base-h+8); });
   draw(PDF_C.line); doc.setLineWidth(0.4); doc.line(lx,base,lx+5*lw+4*gap,base);
-  y=base+8;
-  y=para("An indicative starting point from seven self-reported answers, not an assessed level. A quick check tops out at Level 4.",y,9,"normal",PDF_C.grey); y+=4;
-  /* weakest area */
-  const w=r.weakest[0], wi=Q.findIndex(q=>q.p===w), wa=sub.ans[wi];
-  const wl=wa===NS?"You weren't sure about this one. Finding out is a good first step.":(r.s[wi]<4?"A step up from here looks like: \u201c"+Q[wi].o[r.s[wi]]+"\u201d.":"You chose the strongest answer here too.");
-  const wlines=doc.splitTextToSize(pdfTxt(PILLAR_TEXT[wi].why+" "+wl),TW-14);
-  const wh=19+wlines.length*4.2; fill(PDF_C.pale); doc.roundedRect(L,y,TW,wh,2.5,2.5,"F");
-  font(7.5,"bold"); col(PDF_C.teal); doc.text("YOUR WEAKEST AREA",L+5,y+6);
-  font(12,"bold"); col(PDF_C.navy); doc.text(pdfTxt(w+(r.weakest.length>1?" (also: "+r.weakest.slice(1).join(", ")+")":"")),L+5,y+12);
-  font(9.5); col(PDF_C.ink); doc.text(wlines,L+5,y+17.5); y+=wh+5;
-  /* next step */
-  const c=CTA[r.route], clines=doc.splitTextToSize(pdfTxt(c[1]),TW-14), ch=13+clines.length*4.2;
-  fill(PDF_C.navy); doc.roundedRect(L,y,TW,ch,2.5,2.5,"F");
-  font(12,"bold"); doc.setTextColor(255,255,255); doc.text(pdfTxt(c[0]),L+5,y+7.5);
-  font(9.5); doc.setTextColor(220,226,236); doc.text(clines,L+5,y+13); y+=ch+6;
-  y=para(CONFIG.contactEmail?"To talk it through, contact VX-One at "+CONFIG.contactEmail+" or reply to the email that came with this result.":"To talk it through, reply to the email that came with this result.",y,9,"normal",PDF_C.grey);
-  /* page: seven areas */
-  y=newPage();
+  y=base+7;
+  y=para("An indicative starting point from seven self-reported answers, not an assessed level. A quick check tops out at Level 4.",y,9,"normal",PDF_C.grey); y+=3;
+  /* seven areas: start on this page when there is room */
+  if(y+60<278) y+=7; else y=newPage();
   font(8.5,"bold"); col(PDF_C.green); doc.text("YOUR SEVEN AREAS",L,y); y+=7;
   font(15,"bold"); col(PDF_C.navy); doc.text("Where you are in each area, and what comes next",L,y); y+=5;
-  y=para("One question per area, so each level is a starting point. The 21-question Self-Assessment gives a level to one decimal place for each area.",y,9,"normal",PDF_C.grey); y+=3;
+  y=para("One question per area, so each level is a starting point. The 21-question Self Assessment gives a level to one decimal place for each area.",y,9,"normal",PDF_C.grey); y+=3;
   Q.forEach((q,i)=>{
     const v=r.s[i], a=sub.ans[i], t=PILLAR_TEXT[i];
     const parts=[["Where you are: ",t.lv[v-1]]];
