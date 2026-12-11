@@ -15,7 +15,7 @@ const PDF_BASE=(function(){ try{ const src=document.currentScript&&document.curr
 const DEFAULTS={
   mountId:"vx-dex-self-assessment",
   privacyUrl:"/privacy-notice",          // TODO: live privacy notice URL
-  turnaround:"5 working days",           // shown to the visitor for Dhan's reviewed report
+  turnaround:"3 working days",           // shown to the visitor for Dhan's reviewed report
   readbackUrl:"https://bookings.cloud.microsoft/book/VXOneDEXReadback@vx-one.com/", // "Book a readback meeting" button on the result. Empty = no button
   hubspot:{
     portalId:"148279725",
