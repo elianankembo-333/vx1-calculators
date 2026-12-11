@@ -1,0 +1,10 @@
+# Cloudflare Pages headers for the VX-One DEX calculators.
+# The PDF code on vx-one.com fetches the artwork and font in /pdf/ from this host, so it needs CORS.
+/*
+  Access-Control-Allow-Origin: *
+  Cache-Control: public, max-age=300
+  X-Content-Type-Options: nosniff
+
+/pdf/*
+  Access-Control-Allow-Origin: *
+  Cache-Control: public, max-age=604800
