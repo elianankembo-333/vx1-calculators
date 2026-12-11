@@ -157,6 +157,7 @@ function glance(K,m,y){
   if(R.areasFoot) K.para(R.areasFoot,48,yy+4.3,499,{size:7.6,color:C.grey,lh:10});
 }
 function darkCard(K,img,y,h,eyebrow,title,text,button){
+  h=Math.max(h,51.2+K.wrap(text,button?300:455,9.4).length*13.6+12);
   K.img(img,48,y,499,h);
   K.caps(eyebrow,70,y+14,7,C.mint);
   K.text(title,70,y+24,{size:16,bold:true,color:C.white});
@@ -193,7 +194,7 @@ function qcAreaCard(K,a,y,dry){
 }
 function qcFocus(K,m,y){
   const F=m.focus; y=heading(K,"Where to focus first","Your quickest route up the model",y+2,null,15);
-  y+=4; const X=[48,221.7,395], W=151.7, H=150;
+  y+=4; const X=[48,221.7,395], W=151.7, H=Math.max(150,75+Math.max(...F.cols.map(c=>c.areas.length))*15+12);
   F.cols.forEach((c,i)=>{ const x=X[i], orange=c.orange; K.rect(x,y,W,H,C.card,8);
     K.rect(x+6,y+15,26,26,orange?C.orange:(i===F.cols.length-1&&i>0?[20,61,76]:C.teal),6);
     K.text(String(i+1),x+19,y+21.5,{size:12,bold:true,color:C.white,align:"center"});
@@ -201,7 +202,7 @@ function qcFocus(K,m,y){
     K.para(c.title,x+40,y+28.1,W-46,{size:8.5,bold:true,lh:11});
     K.chip(c.range,x+6,y+52,orange,{size:7.2,h:14});
     let yy=y+75.2; c.areas.forEach(a=>{ K.icon(AREA_ICON[a.i],orange?"o":"t",x+9,yy-1.5,11); K.text(a.name,x+24,yy,{size:8.4}); yy+=15; });
-    if(i<F.cols.length-1) K.arrow(x+W+7,y+H/2-35,C.teal,8);
+    if(i<F.cols.length-1) K.arrow(x+W+7,y+40,C.teal,8);
   });
   y+=H+10; if(F.note) y=K.para(F.note,48,y,499,{size:7.8,color:C.grey,lh:10.5});
   return y+24;

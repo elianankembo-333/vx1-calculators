@@ -193,7 +193,7 @@ function quickCheckPdfModel(sub){
     areasIntro:"One question per area, so each level is a starting point. The 21-question Self-Assessment gives a level to one decimal place for each area.",
     areaCards,
     focus:{cols,note:"Your overall level can’t be more than one level above your weakest area, so lifting the Level "+mn+" area"+(r.s.filter(v=>v===mn).length>1?"s":"")+" comes first."},
-    cta:{eyebrow:c0[0],title:"Take the Self-Assessment",text:pdfSelfAsm(c0[1]).replace(/^The 21-question Self Assessment takes/,"It takes"),button:"Reply to your result email"}};
+    cta:{eyebrow:c0[0],title:"Take the Self-Assessment",text:pdfSelfAsm(c0[1]).replace(/^The 21-question Self Assessment takes/,"It takes").replace(/\s*We\u2019ll email you an invitation.*$/,""),button:"Reply to your result email"}};
 }
 async function buildQuickCheckPdf(sub){
   const [jsPDF,design]=await Promise.all([loadJsPDF(),loadPdfDesign()]);
@@ -268,10 +268,10 @@ function weakMsg(r){
   return '<div class="callout"><span class="lab">Your weakest area<\/span><b>'+esc(w)+others+'<\/b><p style="color:var(--ink2);font-size:13.5px">'+next+'<\/p><\/div>';
 }
 const CTA={
- self:["Get a clearer picture","Several of your answers were \u201cNot sure\u201d. The 21-question Self-Assessment takes about 15 minutes and gives you a level for each of the seven areas. We\u2019ll email you an invitation, or you can talk to us now."],
- green:["Go further","The 21-question Self-Assessment takes about 15 minutes and gives you a level for each of the seven areas. We\u2019ll email you an invitation, or you can talk to us now."],
- rapid:["Go further","The 21-question Self-Assessment takes about 15 minutes and gives you a level for each of the seven areas. We\u2019ll email you an invitation, or you can talk to us now."],
- full:["Go further","The 21-question Self-Assessment takes about 15 minutes and gives you a level for each of the seven areas. We\u2019ll email you an invitation, or you can talk to us now."]
+ self:["Get a clearer picture","Several of your answers were \u201cNot sure\u201d. The 21-question Self-Assessment takes about 15 minutes and gives you a level for each of the seven areas. We\u2019ll email you an invitation, or you can book a readback meeting now."],
+ green:["Go further","The 21-question Self-Assessment takes about 15 minutes and gives you a level for each of the seven areas. We\u2019ll email you an invitation, or you can book a readback meeting now."],
+ rapid:["Go further","The 21-question Self-Assessment takes about 15 minutes and gives you a level for each of the seven areas. We\u2019ll email you an invitation, or you can book a readback meeting now."],
+ full:["Go further","The 21-question Self-Assessment takes about 15 minutes and gives you a level for each of the seven areas. We\u2019ll email you an invitation, or you can book a readback meeting now."]
 };
 function viewForm(){
   if(S.submitted) return viewResult();
@@ -315,7 +315,7 @@ function viewResult(){
     '<p class="small">We\u2019re also emailing your result to <b>'+esc(S.submitted.d.email)+'<\/b>.<\/p>'+
    '<\/div>'+
    '<div class="res-r">'+ladder(r.level,false)+weakMsg(r)+
-    '<div class="cta"><b>'+c[0]+'<\/b><p>'+c[1]+'<\/p><div class="cta-row">'+(CONFIG.readbackUrl?'<a class="btn btn--primary" id="readback-result" href="'+esc(CONFIG.readbackUrl)+'" target="_blank" rel="noopener">Book a readback meeting<\/a>':'')+'<a class="btn btn--primary" href="'+esc(CONFIG.contactUrl)+'" id="getintouch">Talk to us<\/a><button class="btn btn--ghost" type="button" id="pdfbtn-result" data-pdf="result">Download your result (PDF)<\/button><span class="cta-msg" id="pdfmsg-result" aria-live="polite"><\/span><\/div><\/div>'+
+    '<div class="cta"><b>'+c[0]+'<\/b><p>'+c[1]+'<\/p><div class="cta-row">'+(CONFIG.readbackUrl?'<a class="btn btn--primary" id="readback-result" href="'+esc(CONFIG.readbackUrl)+'" target="_blank" rel="noopener">Book a readback meeting<\/a>':'')+'<button class="btn btn--ghost" type="button" id="pdfbtn-result" data-pdf="result">Download your result (PDF)<\/button><span class="cta-msg" id="pdfmsg-result" aria-live="polite"><\/span><\/div><\/div>'+
    '<\/div><\/div><\/div>'+
    '<div class="card"><div class="card-h"><h2>Your seven areas<\/h2><span class="sub">One question per area \u00b7 open an area to see what your level means and what the next one looks like<\/span><\/div><div class="pad">'+
     pillarRows(Q.map((q,i)=>{ const a=S.submitted.ans[i]; return {i,v:r.s[i],from:a===NS?"You weren't sure about this one. Finding out is a good first step.":"You said \u201c"+q.o[a]+"\u201d."+(r.s[i]<4?" A step up looks like: \u201c"+q.o[r.s[i]]+"\u201d.":"")}; }),false,4)+
